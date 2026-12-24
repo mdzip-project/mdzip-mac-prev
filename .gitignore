@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Xcode and Swift Package Manager
+build/
+DerivedData/
+.build/
+.swiftpm/
+*.xcuserstate
+xcuserdata/
+
+# Node (the reading view's bundle is built in web/)
+node_modules/
+
+# Test builds
+*.dmg
+*.zip
