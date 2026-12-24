@@ -9,6 +9,7 @@ Written for a Mac mini M4 (Apple silicon). Any Apple silicon Mac on a current ma
 | What | Why | Who installs it |
 |---|---|---|
 | Claude desktop app | Does the work, in its Code tab | You |
+| macOS 26.6 or later | The App Store's Xcode needs it | You, if it needs updating |
 | Xcode (free, from the App Store) | Builds and signs the extension, and has the Quick Look tools | You start the download; Claude does the rest |
 | Xcode's command line tools | `git`, `swift`, `codesign`, `xcodebuild` | Claude (comes with Xcode) |
 | Homebrew | Installs the tools below | Claude, with your password |
@@ -26,14 +27,23 @@ None of this needs a paid Apple Developer account. Xcode needs only an Apple ID,
 
 The Code tab runs commands in Terminal for Claude, with your permission. For steps in other apps, such as Finder or System Settings, Claude can also use computer use if you allow it. macOS will then ask you to give Claude **Accessibility** and **Screen Recording** permission in **System Settings → Privacy & Security**. That's optional: Claude can instead tell you what to click.
 
-## 2. Start the download of Xcode (you)
+## 2. Check macOS (you)
+
+The App Store's Xcode needs a recent macOS: in December 2026, macOS 26.6 or later. The App Store says so if yours is too old.
+
+1. Check the version: **Apple menu → About This Mac** shows it under the name (for example "macOS Tahoe 26.4"). In Terminal, `sw_vers` shows it as `ProductVersion`.
+2. To update: **System Settings → General → Software Update**, then **Update Now**. The Mac restarts, which takes about 20 to 40 minutes. If it offers a different update first, install that and check again: macOS sometimes needs one step before the next.
+
+If you'd rather not update macOS, an older Xcode that supports your version is at [developer.apple.com/download/all](https://developer.apple.com/download/all), free with your Apple ID: download it, unzip it and drag it to **Applications**. Updating is simpler, and gives you the Quick Look that Studio's users on current Macs have.
+
+## 3. Start the download of Xcode (you)
 
 Xcode is large (10 GB or more) and only the App Store has it, so start it early:
 
 1. Open the **App Store**, search for **Xcode** and click **Get**. Sign in with your Apple ID if asked.
 2. Leave it downloading. Claude can do the next steps meanwhile.
 
-## 3. Let Claude set up the rest
+## 4. Let Claude set up the rest
 
 Make a folder for the code, for example `~/Code`, and open it in the Code tab. Then paste this:
 
@@ -56,7 +66,7 @@ Each step checks first, so it's safe to repeat.
 8. **MDZip Studio for Mac,** to compare before and after: download `MDZip-Studio-<version>-universal.dmg` from the latest Studio release, drag it to **Applications** and open it. macOS blocks the first launch, since Studio isn't notarized. Kyle allows it in **System Settings → Privacy & Security → Open Anyway**.
 9. **Report:** list what's installed with versions, and anything that failed or still needs Kyle.
 
-## 4. Start the work
+## 5. Start the work
 
 In the Code tab, open the `mdzip-mac-prev` folder and paste:
 
