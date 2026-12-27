@@ -1,0 +1,17 @@
+{
+  "name": "mdz-mac-prev-web",
+  "private": true,
+  "description": "The page script of the Quick Look preview: MDZip's own reading view (@mdzip/editor), bundled into one file the extension serves from memory.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@mdzip/core-js": "2.3.0",
+    "@mdzip/editor": "2.8.0",
+    "mermaid": "^12.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.7"
+  }
+}

@@ -2,7 +2,7 @@
 
 MDZip previewer for the macOS Finder: a Quick Look extension that shows `.mdz` and Markdown files when you press Space, in Finder's preview pane and in column view.
 
-**Status: milestone 1 done.** macOS loads and renders an ad-hoc signed Quick Look extension from a downloaded copy, tested with the app in `probe/`: see [docs/milestone-1.md](docs/milestone-1.md). The preview itself isn't started.
+**Status: milestone 2 built.** The preview works on `.mdz` and Markdown files in a development app: see [docs/milestone-2.md](docs/milestone-2.md). It isn't in MDZip Studio yet.
 
 ## What it will be
 
@@ -16,6 +16,15 @@ The Mac counterpart of [mdzip-win-prev](https://github.com/mdzip-project/mdzip-w
 ## The first question, answered
 
 Studio's Mac app is ad-hoc signed, without an Apple Developer ID or notarization. Ad-hoc signed Quick Look extensions are known to load on the Mac that built them. Nobody we found has shown one loading from a copy built elsewhere and downloaded with a browser, which is how Studio reaches its users. The first milestone tested it, and it works: see [docs/milestone-1.md](docs/milestone-1.md).
+
+## Build and test
+
+```bash
+swift test
+scripts/build.sh --dev
+```
+
+The second makes `build/MDZip Preview Dev.app`. Copy it to `/Applications`, open it once, then press Space on a file in Finder. After changing `web/`, run `npm ci && npm run build` there and commit `Resources/`.
 
 ## Documents
 

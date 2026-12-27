@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleExecutable</key><string>MDZipPreviewDevHost</string>
+	<key>CFBundleIdentifier</key><string>org.mdzip.preview-dev</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleName</key><string>MDZip Preview Dev</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>0.1.0</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
+	<key>LSMinimumSystemVersion</key><string>12.0</string>
+	<key>NSPrincipalClass</key><string>NSApplication</string>
+	<!-- Imported, not exported: MDZip Studio owns this type. Declared so this also works
+	     on a Mac without Studio. -->
+	<key>UTImportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key><string>org.mdzip.mdz</string>
+			<key>UTTypeDescription</key><string>MDZip Document</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.zip-archive</string><string>public.data</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key><array><string>mdz</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key><string>net.daringfireball.markdown</string>
+			<key>UTTypeDescription</key><string>Markdown Document</string>
+			<key>UTTypeConformsTo</key><array><string>public.plain-text</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key><array><string>md</string><string>markdown</string></array>
+			</dict>
+		</dict>
+	</array>
+	<!-- The other Markdown extensions. Not under net.daringfireball.markdown: macOS keeps one
+	     declaration of a type, often another app's, and extensions only ours lists are lost. -->
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key><string>org.mdzip.markdown</string>
+			<key>UTTypeDescription</key><string>Markdown Document</string>
+			<key>UTTypeConformsTo</key><array><string>net.daringfireball.markdown</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>mdown</string><string>mkdn</string><string>mkd</string>
+					<string>mdwn</string><string>mdtxt</string><string>mdtext</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>
