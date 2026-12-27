@@ -12,9 +12,8 @@ On Studio's `quick-look-preview` branch:
 
 A universal Studio 1.11.0 built on this Mac started, macOS registered its preview, and `qlmanage -p` showed `trip-plan.mdz`, `svg-links-test.mdz` and `sample.mkd` through Studio's copy.
 
-**From a download, the same day:** Studio's **Mac build (test)** workflow built the app on GitHub. Kyle downloaded it with Brave, installed it over Studio 1.8.0 and allowed it with **Open Anyway**. macOS registered the preview once Studio had been opened, with the quarantine flag still on. Space on `sample.mkd` in Documents showed the document and its picture.
+**From a download, the same day:** Studio's **Mac build (test)** workflow built the app on GitHub. Kyle downloaded it with Brave, installed it over Studio 1.8.0 and allowed it with **Open Anyway**. macOS registered the preview once Studio had been opened, with the quarantine flag still on. Space on `sample.mkd` in Documents showed the document and its picture, and `trip-plan.mdz` looked right with Space and in Finder's preview pane.
 
 ## Not checked yet
 
-- The same download with `.mdz` files and Finder's preview pane: confirmed by the log only (a file shown), not yet by eye.
 - An Intel Mac.
