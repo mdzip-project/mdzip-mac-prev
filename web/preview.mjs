@@ -2,12 +2,13 @@
 // mdzip.org's viewer, MDZip Studio and the Windows and Linux previews use,
 // over the file the extension serves from memory. Built into
 // Resources/preview.js by build.mjs. Kept the same as
-// mdzip-linux-prev/web/preview.mjs, apart from comments. The extension checks
+// mdzip-linux-prev/web/preview.mjs, apart from comments and link-hint.mjs. The extension checks
 // an archive with mdzip-core-swift before this page loads, so archiveProblem
 // is a second check here.
 import { MdzipWorkspaceView } from '@mdzip/editor';
 import { mdzipMermaidExtension } from '@mdzip/editor/mermaid';
 import { MdzArchiveCore } from '@mdzip/core-js';
+import { installLinkHint } from './link-hint.mjs';
 
 const config = JSON.parse(document.getElementById('mdz-preview-config').textContent);
 
@@ -209,4 +210,5 @@ async function main() {
   document.getElementById('mdz-preview-loading')?.remove();
 }
 
+installLinkHint();
 main();
