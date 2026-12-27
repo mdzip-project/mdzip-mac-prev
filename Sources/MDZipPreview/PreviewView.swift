@@ -1,5 +1,6 @@
 // The web view a preview is shown in.
 import AppKit
+import os
 import WebKit
 
 public final class PreviewView: WKWebView, WKNavigationDelegate, WKUIDelegate {
@@ -17,7 +18,11 @@ public final class PreviewView: WKWebView, WKNavigationDelegate, WKUIDelegate {
     private var outcome: ((Outcome) -> Void)?
 
     /// Opens a link outside the preview. Tests replace it.
-    var openExternally: (URL) -> Void = { NSWorkspace.shared.open($0) }
+    var openExternally: (URL) -> Void = {
+        if !NSWorkspace.shared.open($0) {
+            Logger(subsystem: "org.mdzip.preview", category: "preview").error("a link wasn't opened")
+        }
+    }
 
     /// `scripts` is the folder with preview.js and mermaid.min.js.
     public init(frame: NSRect, scripts: URL) {

@@ -15,6 +15,8 @@ for key in com.apple.security.app-sandbox com.apple.security.network.client; do
 done
 # Without it a Markdown file's pictures are missing.
 grep -q 'files.absolute-path.read-only' <<<"$entitlements" || fail "The extension's signature lacks its read-only exception"
+# Without it a clicked web link does nothing.
+grep -q '(allow lsopen)' <<<"$entitlements" || fail "The extension's signature lacks its exception for opening links"
 for script in preview.js mermaid.min.js; do
   [[ -s "$appex/Contents/Resources/$script" ]] || fail "The extension lacks $script"
 done

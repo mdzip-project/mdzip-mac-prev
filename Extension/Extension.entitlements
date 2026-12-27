@@ -11,5 +11,10 @@
 	     only images, style sheets, fonts and media, for a page that can't reach the network. -->
 	<key>com.apple.security.temporary-exception.files.absolute-path.read-only</key>
 	<array><string>/</string></array>
+	<!-- Quick Look's sandbox stops an extension from opening links, and NSExtensionContext.open
+	     fails in it. Rules.swift limits what is opened to http, https and mailto links that were
+	     clicked. -->
+	<key>com.apple.security.temporary-exception.sbpl</key>
+	<array><string>(allow lsopen)</string></array>
 </dict>
 </plist>
