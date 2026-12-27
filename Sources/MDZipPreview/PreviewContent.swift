@@ -40,7 +40,9 @@ struct PreviewContent {
         }
     }
 
-    static func readCapped(_ url: URL, max: Int) throws -> Data {
+    /// Follows symbolic links, as the Windows and Linux previews do.
+    static func readCapped(_ link: URL, max: Int) throws -> Data {
+        let url = link.resolvingSymlinksInPath()
         let values = try url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
         guard values.isRegularFile == true else { throw PreviewError(message: "Not a file.") }
         if let size = values.fileSize, size > max { throw PreviewError(message: Rules.tooLargeMessage(max)) }

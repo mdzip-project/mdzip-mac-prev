@@ -1,12 +1,12 @@
 # Milestone 2: the real preview
 
-**Status: built and tested on this Mac, in Finder too.** Previews `.mdz` (document and project mode) and Markdown with the Linux preview's page. The one difference is `web/link-hint.mjs`, which Linux and Windows don't have yet.
+**Status: built and tested on this Mac, in Finder too.** Previews `.mdz` (document and project mode) and Markdown with the Linux preview's page, `web/link-hint.mjs` included.
 
 ## How it works
 
 | Part | What it does |
 |---|---|
-| `web/` | Bundles `@mdzip/editor` into `Resources/`. Copied from mdzip-linux-prev, plus `link-hint.mjs`: the highlight and address of the link under the mouse |
+| `web/` | Bundles `@mdzip/editor` into `Resources/`. The same as mdzip-linux-prev's. `link-hint.mjs` is the highlight and address of the link under the mouse |
 | `Sources/MDZipPreview/Rules.swift`, `Pages.swift` | What each URL serves, where the preview may navigate, the page. A port of mdzip-linux-prev's `core.js` |
 | `PreviewContent.swift` | Reads the file into memory and checks an archive with mdzip-core-swift: mode and entry point, with the Windows preview's messages |
 | `PreviewSchemeHandler.swift` | Serves the page, scripts, file and pictures from memory on `mdzip-preview://<random>`, and refuses the rest |
@@ -43,6 +43,7 @@ log show --info --last 5m --style compact --predicate 'subsystem == "org.mdzip.p
 
 ## Not checked yet
 
+- A symbolic link to a file, in Finder. The preview follows links (tested), but `qlmanage -p` on a link never starts the extension.
 - Column view in Finder. Kyle has seen Space and the preview pane, with pictures.
 - `.md` and `.markdown` through Quick Look, because of SoloMD. The tests cover both.
 - A Markdown file in Desktop, Documents or Downloads, which macOS protects separately: its pictures may be refused, or macOS may ask.

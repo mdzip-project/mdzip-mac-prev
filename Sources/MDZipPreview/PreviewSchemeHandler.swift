@@ -28,7 +28,12 @@ final class PreviewSchemeHandler: NSObject, WKURLSchemeHandler {
         case .page: respond(task, (content.html, "text/html; charset=utf-8"), isPage: true)
         case .file: respond(task, content.file.map { ($0, "application/octet-stream") })
         case .script(let name): read(task, scripts.appendingPathComponent(name), "text/javascript; charset=utf-8")
-        case .asset(let path, let type): read(task, URL(fileURLWithPath: path), type)
+        case .asset(let path, _):
+            // The type is that of the file itself: a symbolic link named x.png mustn't serve
+            // another kind of file.
+            let file = URL(fileURLWithPath: path).resolvingSymlinksInPath()
+            guard let type = Rules.assetType(file.path) else { return respond(task, nil) }
+            read(task, file, type)
         case .none: respond(task, nil)
         }
     }

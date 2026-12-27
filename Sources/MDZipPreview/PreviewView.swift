@@ -10,12 +10,19 @@ public final class PreviewView: WKWebView, WKNavigationDelegate, WKUIDelegate {
         /// The page shows this message in place of the document.
         case message(String)
         case failed(String)
+        /// Another file was asked for before this one was shown.
+        case replaced
     }
 
     private let handler: PreviewSchemeHandler
     private let origin: String
     private var pageURL: URL?
     private var outcome: ((Outcome) -> Void)?
+    /// Counts the files asked for. What belongs to an earlier one is dropped: files load at the
+    /// same time, and a large one can finish after a small one asked for later.
+    private var request = 0
+    /// The current file's page load, once it has begun.
+    private var navigation: WKNavigation?
 
     /// Opens a link outside the preview. Tests replace it.
     var openExternally: (URL) -> Void = {
@@ -23,6 +30,9 @@ public final class PreviewView: WKWebView, WKNavigationDelegate, WKUIDelegate {
             Logger(subsystem: "org.mdzip.preview", category: "preview").error("a link wasn't opened")
         }
     }
+
+    /// Reads a file, off the main thread. Tests replace it, to make one slow.
+    var loadContent: @Sendable (URL, String) -> PreviewContent = { PreviewContent.load($0, origin: $1) }
 
     /// `scripts` is the folder with preview.js and mermaid.min.js.
     public init(frame: NSRect, scripts: URL) {
@@ -44,26 +54,37 @@ public final class PreviewView: WKWebView, WKNavigationDelegate, WKUIDelegate {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("not used") }
 
-    /// Shows a file. `outcome` is called once, when the page has shown it or said why it can't.
+    /// Shows a file. `outcome` is called once: when the page has shown it or said why it can't, or
+    /// when another file is asked for first.
     public func show(_ url: URL, outcome: @escaping (Outcome) -> Void = { _ in }) {
+        request += 1
+        let request = request
+        // An earlier file's page must not finish this one.
+        navigation = nil
+        stopLoading()
+        finish(.replaced)
         self.outcome = outcome
         let origin = origin
+        let loadContent = loadContent
         DispatchQueue.global(qos: .userInitiated).async {
-            let content = PreviewContent.load(url, origin: origin)
+            let content = loadContent(url, origin)
             DispatchQueue.main.async {
+                guard request == self.request else { return }
                 self.handler.content = content
                 guard let page = URL(string: origin + Rules.escapePath(content.documentPath)) else {
                     return self.finish(.failed("no URL for the page"))
                 }
                 self.pageURL = page
-                self.load(URLRequest(url: page))
+                self.navigation = self.load(URLRequest(url: page))
             }
         }
     }
 
     private func finish(_ result: Outcome) {
+        // Cleared first: the callback may ask for another file.
+        let outcome = outcome
+        self.outcome = nil
         outcome?(result)
-        outcome = nil
     }
 
     // preview.js removes #mdz-preview-loading once the document is open, or shows
@@ -81,12 +102,15 @@ public final class PreviewView: WKWebView, WKNavigationDelegate, WKUIDelegate {
     // MARK: WKNavigationDelegate
 
     public func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard let navigation, navigation === self.navigation else { return }
+        let request = request
         callAsyncJavaScript(Self.waitForOutcome, arguments: [:], in: nil, in: .defaultClient) { [weak self] result in
+            guard let self, request == self.request else { return }
             switch result {
             case .success(let value):
                 let message = value as? String ?? ""
-                self?.finish(message.isEmpty ? .shown : .message(message))
-            case .failure(let error): self?.finish(.failed(error.localizedDescription))
+                self.finish(message.isEmpty ? .shown : .message(message))
+            case .failure(let error): self.finish(.failed(error.localizedDescription))
             }
         }
     }
@@ -94,10 +118,13 @@ public final class PreviewView: WKWebView, WKNavigationDelegate, WKUIDelegate {
     public func webView(
         _ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error
     ) {
+        guard let navigation, navigation === self.navigation else { return }
         finish(.failed(error.localizedDescription))
     }
 
     public func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        // Without a page of its own yet, the current file starts a new process.
+        guard navigation != nil else { return }
         finish(.failed("the web content process ended"))
     }
 

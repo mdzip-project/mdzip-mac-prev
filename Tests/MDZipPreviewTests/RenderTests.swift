@@ -180,6 +180,74 @@ final class RenderTests: XCTestCase {
         }
     }
 
+    // MARK: One file after another in the same view
+
+    /// Makes one file slow to read.
+    private func delay(_ slow: URL) {
+        view.loadContent = { url, origin in
+            if url == slow { Thread.sleep(forTimeInterval: 1) }
+            return PreviewContent.load(url, origin: origin)
+        }
+    }
+
+    func testASlowFileDoesntReplaceALaterOne() async throws {
+        let slow = try write("slow.md", "# Slow\n")
+        let fast = try write("fast.md", "# Fast\n")
+        delay(slow)
+        var first: [PreviewView.Outcome] = []
+        view.show(slow) { first.append($0) }
+        let outcome = await show(fast)
+        XCTAssertEqual(outcome, .shown)
+        try await Task.sleep(nanoseconds: 1_500_000_000)  // the slow file has been read by now
+        try await waitFor("\(heading) === 'Fast'")
+        XCTAssertEqual(first, [.replaced])
+    }
+
+    func testAnEarlierPageDoesntFinishALaterFile() async throws {
+        let early = try write("early.md", "# Early\n")
+        let late = try write("late.md", "# Late\n")
+        delay(late)
+        var first: [PreviewView.Outcome] = []
+        view.show(early) { first.append($0) }
+        // Its page is loading, and would finish while the later file is read.
+        for _ in 0..<2000 where !view.isLoading { try await Task.sleep(nanoseconds: 1_000_000) }
+        XCTAssertTrue(view.isLoading)
+        let outcome = await show(late)
+        XCTAssertEqual(outcome, .shown)
+        let shown = try await js("return \(heading)") as? String
+        XCTAssertEqual(shown, "Late")
+        XCTAssertEqual(first, [.replaced])
+    }
+
+    // MARK: Symbolic links
+
+    private func link(_ name: String, to target: URL) throws -> URL {
+        let url = folder.appendingPathComponent(name)
+        try FileManager.default.createSymbolicLink(at: url, withDestinationURL: target)
+        return url
+    }
+
+    func testSymbolicLinks() async throws {
+        let picture = try write("elsewhere/real.png", Self.png)
+        let secret = try write("elsewhere/secret.txt", Self.png)
+        _ = try link("linked.png", to: picture)
+        _ = try link("disguised.png", to: secret)
+        let target = try write("elsewhere/target.md", "# Linked\n\n![A](linked.png)\n")
+        let outcome = await show(try link("note.md", to: target))
+        XCTAssertEqual(outcome, .shown)
+        try await waitFor("\(heading) === 'Linked'")
+        // A picture is found beside the link, as for any other file there.
+        try await waitFor("document.querySelector('#mdz-preview-host img[alt=A]')?.naturalWidth === 20")
+        // A link can't pass off another kind of file as a picture.
+        let status = { (name: String) in
+            try await self.js("return fetch(new URL('\(name)', location.href)).then(r => r.status)") as? Int
+        }
+        let linked = try await status("linked.png")
+        let disguised = try await status("disguised.png")
+        XCTAssertEqual(linked, 200)
+        XCTAssertEqual(disguised, 404)
+    }
+
     // MARK: What it refuses
 
     func testMessages() async throws {

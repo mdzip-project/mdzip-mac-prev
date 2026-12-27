@@ -2,7 +2,7 @@
 // mdzip.org's viewer, MDZip Studio and the Windows and Linux previews use,
 // over the file the extension serves from memory. Built into
 // Resources/preview.js by build.mjs. Kept the same as
-// mdzip-linux-prev/web/preview.mjs, apart from comments and link-hint.mjs. The extension checks
+// mdzip-linux-prev/web/preview.mjs, apart from comments. The extension checks
 // an archive with mdzip-core-swift before this page loads, so archiveProblem
 // is a second check here.
 import { MdzipWorkspaceView } from '@mdzip/editor';

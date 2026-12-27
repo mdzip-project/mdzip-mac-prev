@@ -19,6 +19,7 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
             switch outcome {
             case .shown: log.notice("shown")
             case .message(let text): log.notice("message: \(text, privacy: .private)")
+            case .replaced: log.notice("replaced by another file")
             case .failed(let reason): log.error("failed: \(reason, privacy: .public)")
             }
         }
