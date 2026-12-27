@@ -31,7 +31,8 @@ log show --info --last 5m --style compact --predicate 'subsystem == "org.mdzip.p
 ## Found out here
 
 - **Quick Look gives the extension the previewed file and nothing else.** A Markdown file's pictures were refused (`deny file-read-data`) until the extension had the entitlement `com.apple.security.temporary-exception.files.absolute-path.read-only` for `/`. The extension still serves only images, style sheets, fonts and media.
-- **The sandbox stops links from opening.** A clicked web link did nothing (`deny lsopen`), and `NSExtensionContext.open` returns false. `NSWorkspace.open` works with the entitlement `com.apple.security.temporary-exception.sbpl` set to `(allow lsopen)`. Only clicked `http`, `https` and `mailto` links are opened.
+- **The sandbox stops links from opening.** A clicked web link did nothing (`deny lsopen`), and `NSExtensionContext.open` returns false. `NSWorkspace.open` works with the entitlement `com.apple.security.temporary-exception.sbpl` set to `(allow lsopen)`. Only clicked `http`, `https` and `mailto` links are opened. Kyle has checked it with real clicks.
+- **The mouse stays an arrow over links.** In Quick Look the window under the mouse is Finder's, and macOS drops a cursor the extension sets: tried with `NSCursor.set()` on each mouse move, in the Space window and the preview pane, and `NSCursor.currentSystem` never changed.
 - **The six rarer Markdown extensions need a type of their own.** macOS keeps one declaration of `net.daringfireball.markdown`, here another app's, so extensions added to ours are lost. `org.mdzip.markdown`, conforming to it, works for `.mdown`, `.mkdn`, `.mkd`, `.mdwn`, `.mdtxt` and `.mdtext`.
 - **Another app's extension can win.** With SoloMD installed, `.md` and `.markdown` go to it. The user chooses in **System Settings → General → Login Items & Extensions → Quick Look**.
 
@@ -44,5 +45,4 @@ log show --info --last 5m --style compact --predicate 'subsystem == "org.mdzip.p
 
 - Column view in Finder. Kyle has seen Space and the preview pane, with pictures.
 - `.md` and `.markdown` through Quick Look, because of SoloMD. The tests cover both.
-- A real click on a web link since the fix: opening one from the extension's code works.
 - A Markdown file in Desktop, Documents or Downloads, which macOS protects separately: its pictures may be refused, or macOS may ask.
