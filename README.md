@@ -2,7 +2,7 @@
 
 MDZip previewer for the macOS Finder: a Quick Look extension that shows `.mdz` and Markdown files when you press Space, in Finder's preview pane and in column view.
 
-**Status: not started.** This repository holds the plan and the setup guide; there's no code yet.
+**Status: milestone 2 built.** The preview works on `.mdz` and Markdown files in a development app: see [docs/milestone-2.md](docs/milestone-2.md). It isn't in MDZip Studio yet.
 
 ## What it will be
 
@@ -13,9 +13,18 @@ The Mac counterpart of [mdzip-win-prev](https://github.com/mdzip-project/mdzip-w
 - **Archives are read in memory** with [mdzip-core-swift](https://github.com/mdzip-project/mdzip-core-swift). Nothing is extracted to a temporary folder.
 - **Shipped inside MDZip Studio for Mac.** Studio's release build checks this repository out, builds the extension and puts it in `MDZip Studio.app/Contents/PlugIns/`, as it does with the Windows preview. Installing Studio installs the preview; there's nothing to register.
 
-## The open question
+## The first question, answered
 
-Studio's Mac app is ad-hoc signed, without an Apple Developer ID or notarization. Ad-hoc signed Quick Look extensions are known to load on the Mac that built them. Nobody we found has shown one loading from a copy built elsewhere and downloaded with a browser, which is how Studio reaches its users. The first milestone settles that before anything else is built: see [docs/brief.md](docs/brief.md).
+Studio's Mac app is ad-hoc signed, without an Apple Developer ID or notarization. Ad-hoc signed Quick Look extensions are known to load on the Mac that built them. Nobody we found has shown one loading from a copy built elsewhere and downloaded with a browser, which is how Studio reaches its users. The first milestone tested it, and it works: see [docs/milestone-1.md](docs/milestone-1.md).
+
+## Build and test
+
+```bash
+swift test
+scripts/build.sh --dev
+```
+
+The second makes `build/MDZip Preview Dev.app`. Copy it to `/Applications`, open it once, then press Space on a file in Finder. After changing `web/`, run `npm ci && npm run build` there and commit `Resources/`.
 
 ## Documents
 

@@ -1,0 +1,36 @@
+name: Quick Look probe
+
+# Builds the milestone 1 probe the way Studio's Mac app is built: on macos-15, ad-hoc signed.
+# Download the artifact with a browser to test it, so that it gets the quarantine flag.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'milestone-1-*'
+    paths:
+      - 'probe/**'
+      - '.github/workflows/probe.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build, sign and verify
+        env:
+          PROBE_VARIANT: ci
+          PROBE_BUILD: ci run ${{ github.run_number }}, ${{ github.sha }}
+        run: ./probe/build.sh
+
+      # The app is zipped already: upload-artifact would drop its executable permissions.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MDZip-Preview-Probe
+          path: probe/build/MDZip-Preview-Probe-ci.zip
+          if-no-files-found: error
+          retention-days: 30
