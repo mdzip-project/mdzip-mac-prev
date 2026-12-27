@@ -1,6 +1,6 @@
 # Milestone 1: does an ad-hoc extension load from a downloaded copy?
 
-**Status: not answered yet.** The probe works when built on the same Mac. The test that decides it, a CI build downloaded with a browser, hasn't been run.
+**Yes: it loads and renders.** macOS ran the extension from a CI build downloaded with a browser, with its quarantine flag, after the app was allowed with **Open Anyway**. No Apple Developer ID was needed.
 
 ## The probe
 
@@ -26,7 +26,23 @@ Not checked here: Space in Finder, the preview pane, and what the page looks lik
 
 ### Built by CI, downloaded with a browser
 
-Not run yet.
+[CI run 1](https://github.com/mdzip-project/mdzip-mac-prev/actions/runs/52068369039), commit `3067f67`, tested by Kyle on 2026-12-26 on the same Mac.
+
+| Step | Result |
+|---|---|
+| Downloaded with Brave and unzipped | App, extension and its binary all have the quarantine flag |
+| Opened | Gatekeeper blocked it, then it was allowed. macOS ran it from a translocated path, as the app was still in `~/Downloads` |
+| `pluginkit` | Registered, at its path in `~/Downloads`, without switching anything on |
+| Space on an `.mdz` in Finder | Rendered: script ran, dark, type `com.ngsense.markdown-archive`, build `ci run 1` (Kyle's screenshot) |
+| Finder's preview pane | Rendered, the same (the same screenshot) |
+| After restarting the Mac | Still registered, and still launched by `qlmanage -p` |
+
+The file's type was LoveMarkDown's, so listing only `org.mdzip.mdz` would have failed here.
+
+### Still open
+
+- **The `rendered` log line can't be relied on.** It's missing for the downloaded build, though the page was drawn with its script run. Why isn't known. A test in milestone 2 that a preview renders needs a better signal.
+- **Not tested from `/Applications`,** where Studio is installed.
 
 ## What decides an .mdz file's type
 
@@ -41,7 +57,7 @@ So the winner can change with what's installed, and a preview that lists only `o
 
 SoloMD also has a Quick Look extension, for Markdown files (`net.daringfireball.markdown`). In milestone 2 it will compete with ours on this Mac.
 
-## The deciding test
+## How to repeat the test
 
 1. In a browser, open the run of **Quick Look probe** under the repository's **Actions** tab and download **MDZip-Preview-Probe**.
 2. Unzip it, and the zip inside it, by double-clicking in Finder.
