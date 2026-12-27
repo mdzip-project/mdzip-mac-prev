@@ -2,7 +2,7 @@
 
 MDZip previewer for the macOS Finder: a Quick Look extension that shows `.mdz` and Markdown files when you press Space, in Finder's preview pane and in column view.
 
-**Status: not started.** This repository holds the plan and the setup guide; there's no code yet.
+**Status: milestone 1 in progress.** `probe/` is a test app that finds out whether macOS loads an ad-hoc signed Quick Look extension from a downloaded copy: see [docs/milestone-1.md](docs/milestone-1.md). The preview itself isn't started.
 
 ## What it will be
 
