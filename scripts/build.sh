@@ -2,7 +2,8 @@
 # Builds the Quick Look extension: universal and ad-hoc signed, into build/MDZipPreview.appex.
 #
 #   scripts/build.sh          the extension, for an app whose bundle id is HOST_BUNDLE_ID
-#                             (org.mdzip.studio unless set)
+#                             (org.mdzip.studio unless set), with that app's version if
+#                             HOST_VERSION is set
 #   scripts/build.sh --dev    the same inside "MDZip Preview Dev.app", to try it without Studio
 #
 # An app that takes the extension must sign it first, with Extension/Extension.entitlements, and
@@ -37,6 +38,12 @@ lipo -create "${slices[@]}" -output "$appex/Contents/MacOS/MDZipPreview"
 strip -x "$appex/Contents/MacOS/MDZipPreview"
 cp Extension/Info.plist "$appex/Contents/Info.plist"
 plutil -replace CFBundleIdentifier -string "$host.preview" "$appex/Contents/Info.plist"
+if [[ -n "${HOST_VERSION:-}" ]]; then
+  # Where two copies of an app are installed, macOS takes the extension with the higher version.
+  for key in CFBundleShortVersionString CFBundleVersion; do
+    plutil -replace "$key" -string "$HOST_VERSION" "$appex/Contents/Info.plist"
+  done
+fi
 cp Resources/preview.js Resources/mermaid.min.js "$appex/Contents/Resources/"
 codesign --force --sign - --entitlements Extension/Extension.entitlements "$appex"
 bundle="$appex"
