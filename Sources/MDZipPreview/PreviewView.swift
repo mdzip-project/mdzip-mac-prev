@@ -35,6 +35,7 @@ public final class PreviewView: WKWebView, WKNavigationDelegate, WKUIDelegate {
         configuration.setURLSchemeHandler(handler, forURLScheme: Rules.scheme)
         // A new window needs a click, so one that is asked for can count as the user's.
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
+        LinkHint.install(in: configuration.userContentController)
         super.init(frame: frame, configuration: configuration)
         navigationDelegate = self
         uiDelegate = self

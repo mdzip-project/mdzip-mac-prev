@@ -250,4 +250,52 @@ final class RenderTests: XCTestCase {
         XCTAssertEqual(opened.map(\.absoluteString), ["https://mdzip.org/"])
         try await waitFor("\(heading) === 'A'")
     }
+
+    /// Moves the mouse over an element found by JavaScript, and returns the hint and whether the
+    /// element's link is highlighted, by its computed style.
+    private func hover(_ element: String) async throws -> [String] {
+        try await js("""
+            const e = \(element);
+            e.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, composed: true, clientX: 300, clientY: 100 }));
+            const hint = document.getElementById('mdz-link-hint');
+            const style = getComputedStyle(e.closest('a') ?? e);
+            const lit = style.opacity === '0.7' || style.boxShadow !== 'none';
+            return [getComputedStyle(hint).display === 'none' ? '' : hint.textContent, String(lit)];
+            """) as? [String] ?? []
+    }
+
+    func testALinkShowsItsAddressAndAHighlight() async throws {
+        let markdown = """
+            # A
+
+            [Site](https://mdzip.org/a?b=c) [Mail](mailto:someone@example.com) [Next](guide/my%20b.md#top)
+
+            ![Diagram](d.svg)
+            """
+        let svg = """
+            <svg xmlns="http://www.w3.org/2000/svg" width="200" height="50"><a href="https://mdzip.org/svg">\
+            <rect width="90" height="40" fill="#eee" stroke="#333"/></a></svg>
+            """
+        let outcome = await show(
+            try archive(["index.md": markdown, "guide/my b.md": "# B\n", "d.svg": svg], mode: .project))
+        XCTAssertEqual(outcome, .shown)
+        try await waitFor("\(heading) === 'A'")
+        let link = { (text: String) in "[...document.querySelectorAll('#mdz-preview-host a')].find(a => a.innerText === '\(text)')" }
+        let root = "[...document.querySelectorAll('#mdz-preview-host *')].find(e => e.shadowRoot?.querySelector('svg a rect'))?.shadowRoot"
+        try await waitFor("\(link("Site")) && \(root)")
+
+        var result = try await hover(link("Site"))
+        XCTAssertEqual(result, ["https://mdzip.org/a?b=c", "true"])
+        result = try await hover(link("Mail"))
+        XCTAssertEqual(result, ["mailto:someone@example.com", "true"])
+        result = try await hover(link("Next"))
+        XCTAssertEqual(result, ["guide/my b.md#top", "true"])
+        result = try await hover("\(root).querySelector('svg a rect')")
+        XCTAssertEqual(result, ["https://mdzip.org/svg", "true"])
+        result = try await hover("document.querySelector('#mdz-preview-host h1')")
+        XCTAssertEqual(result, ["", "false"])
+        // Nothing stays lit behind the mouse.
+        let lit = try await js("return document.querySelectorAll('[data-mdz-hover]').length + \(root).querySelectorAll('[data-mdz-hover]').length") as? Int
+        XCTAssertEqual(lit, 0)
+    }
 }

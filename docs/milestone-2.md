@@ -11,6 +11,7 @@
 | `PreviewContent.swift` | Reads the file into memory and checks an archive with mdzip-core-swift: mode and entry point, with the Windows preview's messages |
 | `PreviewSchemeHandler.swift` | Serves the page, scripts, file and pictures from memory on `mdzip-preview://<random>`, and refuses the rest |
 | `PreviewView.swift` | The web view. Links open in the default app |
+| `LinkHint.swift` | The highlight and address of the link under the mouse |
 | `Sources/MDZipPreviewExtension/` | The Quick Look extension: only a shell around the above |
 | `DevHost/` | An app to try the extension without Studio |
 
@@ -32,7 +33,7 @@ log show --info --last 5m --style compact --predicate 'subsystem == "org.mdzip.p
 
 - **Quick Look gives the extension the previewed file and nothing else.** A Markdown file's pictures were refused (`deny file-read-data`) until the extension had the entitlement `com.apple.security.temporary-exception.files.absolute-path.read-only` for `/`. The extension still serves only images, style sheets, fonts and media.
 - **The sandbox stops links from opening.** A clicked web link did nothing (`deny lsopen`), and `NSExtensionContext.open` returns false. `NSWorkspace.open` works with the entitlement `com.apple.security.temporary-exception.sbpl` set to `(allow lsopen)`. Only clicked `http`, `https` and `mailto` links are opened. Kyle has checked it with real clicks.
-- **The mouse stays an arrow over links.** In Quick Look the window under the mouse is Finder's, and macOS drops a cursor the extension sets: tried with `NSCursor.set()` on each mouse move, in the Space window and the preview pane, and `NSCursor.currentSystem` never changed.
+- **The mouse stays an arrow over links.** In Quick Look the window under the mouse is Finder's, and macOS drops a cursor the extension sets: tried with `NSCursor.set()` on each mouse move, in the Space window and the preview pane, and `NSCursor.currentSystem` never changed. Instead, `LinkHint.swift` highlights the link and shows its address in the page's bottom corner. It's only in this preview, and `preview.js` stays the same as Linux's.
 - **The six rarer Markdown extensions need a type of their own.** macOS keeps one declaration of `net.daringfireball.markdown`, here another app's, so extensions added to ours are lost. `org.mdzip.markdown`, conforming to it, works for `.mdown`, `.mkdn`, `.mkd`, `.mdwn`, `.mdtxt` and `.mdtext`.
 - **Another app's extension can win.** With SoloMD installed, `.md` and `.markdown` go to it. The user chooses in **System Settings → General → Login Items & Extensions → Quick Look**.
 
