@@ -46,4 +46,4 @@ log show --info --last 5m --style compact --predicate 'subsystem == "org.mdzip.p
 - A symbolic link to a file, in Finder. The preview follows links (tested), but `qlmanage -p` on a link never starts the extension.
 - Column view in Finder. Kyle has seen Space and the preview pane, with pictures.
 - `.md` and `.markdown` through Quick Look, because of SoloMD. The tests cover both.
-- A Markdown file in Desktop, Documents or Downloads, which macOS protects separately: its pictures may be refused, or macOS may ask.
+- A Markdown file in Desktop or Downloads, which macOS protects separately: its pictures may be refused, or macOS may ask. In Documents, Kyle saw the picture, and macOS didn't ask (2026-12-27, macOS 27.3.1).
