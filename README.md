@@ -2,7 +2,7 @@
 
 MDZip previewer for the macOS Finder: a Quick Look extension that shows `.mdz` and Markdown files when you press Space, in Finder's preview pane and in column view.
 
-**Status: milestone 3, in review.** The preview works inside MDZip Studio for Mac, from a downloaded build: see [docs/milestone-3.md](docs/milestone-3.md). It hasn't been released yet.
+**Status: released.** The preview is part of MDZip Studio for Mac since 1.11.0: see [docs/milestone-3.md](docs/milestone-3.md).
 
 ## What it will be
 
