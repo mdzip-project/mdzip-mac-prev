@@ -15,7 +15,7 @@ struct PreviewContent {
     /// Whether the page may load images and media from the file system (a Markdown file's folder).
     var hasFolder: Bool
 
-    static func load(_ url: URL, origin: String) -> PreviewContent {
+    static func load(_ url: URL, origin: String, hasStudio: Bool = false) -> PreviewContent {
         let fileName = url.lastPathComponent
         do {
             let isArchive = Rules.pathExtension(fileName)?.lowercased() == "mdz"
@@ -24,7 +24,8 @@ struct PreviewContent {
             let config = Pages.Config(
                 file: origin + Rules.filePath,
                 fileName: isArchive ? fileName : Rules.markdownName(fileName),
-                mermaid: origin + Rules.appPrefix + Rules.mermaidScript)
+                mermaid: origin + Rules.appPrefix + Rules.mermaidScript,
+                openInStudio: hasStudio ? origin + Rules.openInStudioPath : nil)
             let html = Pages.shell(
                 title: Rules.fileStem(fileName), config: config,
                 script: origin + Rules.appPrefix + Rules.previewScript)

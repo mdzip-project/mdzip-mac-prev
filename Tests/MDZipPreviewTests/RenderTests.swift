@@ -319,6 +319,27 @@ final class RenderTests: XCTestCase {
         try await waitFor("\(heading) === 'A'")
     }
 
+    func testWebImagesAreBoxesWithABarThatOpensStudio() async throws {
+        var inStudio: [URL] = []
+        view.openInStudio = { inStudio.append($0) }
+        for hasStudio in [true, false] {
+            view.loadContent = { PreviewContent.load($0, origin: $1, hasStudio: hasStudio) }
+            let url = try write("web \(hasStudio).md", "# Web\n\n![Chart](https://example.com/a.png)\n")
+            _ = await show(url)
+            try await waitFor("document.querySelector('#mdz-web-images-bar')")
+            let box = try await js("return document.querySelector('.mdz-web-image').textContent") as? String
+            XCTAssertEqual(box, "Chart")
+            let links = try await js("return [...document.querySelectorAll('#mdz-web-images-bar .link')].map(l => l.textContent)") as? [String]
+            // Saving the images can't be asked for here, so those words are never a link.
+            XCTAssertEqual(links, hasStudio ? ["Open in MDZip Studio"] : [])
+            guard hasStudio else { continue }
+            _ = try await js("document.querySelector('#mdz-web-images-bar .link').click()")
+            for _ in 0..<40 where inStudio.isEmpty { try await Task.sleep(nanoseconds: 50_000_000) }
+            XCTAssertEqual(inStudio, [url])
+            try await waitFor("\(heading) === 'Web'")
+        }
+    }
+
     /// Moves the mouse over an element found by JavaScript, and returns the hint and whether the
     /// element's link is highlighted, by its computed style.
     private func hover(_ element: String) async throws -> [String] {

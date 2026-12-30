@@ -11,6 +11,9 @@ public enum Rules {
     public static let filePath = appPrefix + "file"
     public static let previewScript = "preview.js"
     public static let mermaidScript = "mermaid.min.js"
+    /// Where the web images bar's link goes. Nothing is served there: the view cancels the move and
+    /// opens the file in MDZip Studio.
+    static let openInStudioPath = appPrefix + "open-in-studio"
 
     /// The page of an archive. A Markdown file's page is at the file's own path, so its relative
     /// images resolve against its folder.
@@ -115,6 +118,7 @@ public enum Rules {
     enum Navigation: Equatable {
         case allow
         case external
+        case studio
         case block
     }
 
@@ -122,9 +126,18 @@ public enum Rules {
     /// documents within it. A link the user clicks to a web page or an email address opens outside
     /// the preview; anything else is blocked. `pageURL` is nil for a new window, which is never
     /// the page itself.
+    ///
+    /// The web images bar's link opens the file in MDZip Studio. It's a move by the page's script, which
+    /// WebKit doesn't report as a click. Only that script can make it: a document's own scripts never
+    /// run, and it can't know the page's random host.
     static func decideNavigation(_ url: URL?, pageURL: URL?, userInitiated: Bool) -> Navigation {
         guard let url else { return .block }
         if let pageURL, url.absoluteString.prefix(while: { $0 != "#" }) == pageURL.absoluteString { return .allow }
+        if let pageURL, url.scheme == scheme, url.host == pageURL.host, url.path == openInStudioPath,
+            url.query == nil
+        {
+            return .studio
+        }
         guard userInitiated else { return .block }
         switch url.scheme?.lowercased() {
         case "mailto": return .external

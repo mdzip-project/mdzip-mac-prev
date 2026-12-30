@@ -17,6 +17,8 @@ public final class PreviewView: WKWebView, WKNavigationDelegate, WKUIDelegate {
     private let handler: PreviewSchemeHandler
     private let origin: String
     private var pageURL: URL?
+    /// The file on screen.
+    private var file: URL?
     private var outcome: ((Outcome) -> Void)?
     /// Counts the files asked for. What belongs to an earlier one is dropped: files load at the
     /// same time, and a large one can finish after a small one asked for later.
@@ -31,8 +33,30 @@ public final class PreviewView: WKWebView, WKNavigationDelegate, WKUIDelegate {
         }
     }
 
+    /// MDZip Studio: the app this preview is part of, or else the installed one.
+    static let studio: URL? = {
+        let id = "org.mdzip.studio"
+        // Studio.app/Contents/PlugIns/MDZipPreview.appex
+        let app = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+        if app.pathExtension == "app", Bundle(url: app)?.bundleIdentifier == id { return app }
+        return NSWorkspace.shared.urlForApplication(withBundleIdentifier: id)
+    }()
+
+    /// Opens a file in MDZip Studio. Tests replace it.
+    var openInStudio: (URL) -> Void = { file in
+        guard let studio = PreviewView.studio else { return }
+        NSWorkspace.shared.open([file], withApplicationAt: studio, configuration: .init()) { _, error in
+            guard let error else { return }
+            Logger(subsystem: "org.mdzip.preview", category: "preview")
+                .error("MDZip Studio didn't open the file: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
     /// Reads a file, off the main thread. Tests replace it, to make one slow.
-    var loadContent: @Sendable (URL, String) -> PreviewContent = { PreviewContent.load($0, origin: $1) }
+    var loadContent: @Sendable (URL, String) -> PreviewContent = {
+        PreviewContent.load($0, origin: $1, hasStudio: PreviewView.studio != nil)
+    }
 
     /// `scripts` is the folder with preview.js and mermaid.min.js.
     public init(frame: NSRect, scripts: URL) {
@@ -75,6 +99,7 @@ public final class PreviewView: WKWebView, WKNavigationDelegate, WKUIDelegate {
                     return self.finish(.failed("no URL for the page"))
                 }
                 self.pageURL = page
+                self.file = url
                 self.navigation = self.load(URLRequest(url: page))
             }
         }
@@ -137,6 +162,7 @@ public final class PreviewView: WKWebView, WKNavigationDelegate, WKUIDelegate {
         let decision = Rules.decideNavigation(
             action.request.url, pageURL: pageURL, userInitiated: action.navigationType == .linkActivated)
         if decision == .external, let url = action.request.url { openExternally(url) }
+        if decision == .studio, let file { openInStudio(file) }
         decisionHandler(decision == .allow ? .allow : .cancel)
     }
 

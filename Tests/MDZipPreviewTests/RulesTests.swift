@@ -51,6 +51,10 @@ final class RulesTests: XCTestCase {
             (page + "#section", true, .allow),
             (origin + "/Users/kyle/My%20notes/b.md", true, .block),
             (origin + "/.mdzip-preview/file", true, .block),
+            // The web images bar's link, which WebKit doesn't report as a click.
+            (origin + "/.mdzip-preview/open-in-studio", false, .studio),
+            (origin + "/.mdzip-preview/open-in-studio?x", true, .block),
+            ("mdzip-preview://another/.mdzip-preview/open-in-studio", true, .block),
             ("https://mdzip.org/", true, .external),
             ("http://example.com/a?b", true, .external),
             ("mailto:someone@example.com", true, .external),

@@ -12,6 +12,7 @@ The Mac counterpart of [mdzip-win-prev](https://github.com/mdzip-project/mdzip-w
 - **A Quick Look Thumbnail Extension** beside it, which shows an `.mdz` file in Finder as a page with its title and author, or as its cover image.
 - **The same reading view as MDZip Studio:** [`@mdzip/editor`](https://www.npmjs.com/package/@mdzip/editor), shown in a WebKit view, as the Windows preview does in WebView2. A preview looks as the document does in Studio.
 - **Archives are read in memory** with [mdzip-core-swift](https://github.com/mdzip-project/mdzip-core-swift). Nothing is extracted to a temporary folder.
+- **Images from the web are never loaded.** Each one shows as a labeled box, and a bar at the top says why. Its link opens the file in MDZip Studio. On Windows and Linux a second link goes straight to saving the images in an `.mdz` file; macOS drops the arguments a sandboxed app passes, so here those words are plain text.
 - **Shipped inside MDZip Studio for Mac.** Studio's release build checks this repository out, builds the extension and puts it in `MDZip Studio.app/Contents/PlugIns/`, as it does with the Windows preview. Installing Studio installs the preview; there's nothing to register.
 
 ## The first question, answered
