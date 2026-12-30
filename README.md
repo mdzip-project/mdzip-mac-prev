@@ -2,13 +2,14 @@
 
 MDZip previewer for the macOS Finder: a Quick Look extension that shows `.mdz` and Markdown files when you press Space, in Finder's preview pane and in column view.
 
-**Status: released.** The preview is part of MDZip Studio for Mac since 1.11.0: see [docs/milestone-3.md](docs/milestone-3.md).
+**Status: released.** The preview is part of MDZip Studio for Mac since 1.11.0: see [docs/milestone-3.md](docs/milestone-3.md). Thumbnails for `.mdz` files are new and not in a release yet: see [docs/thumbnails.md](docs/thumbnails.md).
 
 ## What it will be
 
 The Mac counterpart of [mdzip-win-prev](https://github.com/mdzip-project/mdzip-win-prev), the File Explorer preview handler.
 
 - **A Quick Look Preview Extension** (`.appex`), written in Swift, that previews `.mdz` (document and project mode) and plain Markdown (`.md`, `.markdown` and the other Markdown extensions MDZip Studio opens).
+- **A Quick Look Thumbnail Extension** beside it, which shows an `.mdz` file in Finder as a page with its title and author, or as its cover image.
 - **The same reading view as MDZip Studio:** [`@mdzip/editor`](https://www.npmjs.com/package/@mdzip/editor), shown in a WebKit view, as the Windows preview does in WebView2. A preview looks as the document does in Studio.
 - **Archives are read in memory** with [mdzip-core-swift](https://github.com/mdzip-project/mdzip-core-swift). Nothing is extracted to a temporary folder.
 - **Shipped inside MDZip Studio for Mac.** Studio's release build checks this repository out, builds the extension and puts it in `MDZip Studio.app/Contents/PlugIns/`, as it does with the Windows preview. Installing Studio installs the preview; there's nothing to register.
@@ -24,12 +25,13 @@ swift test
 scripts/build.sh --dev
 ```
 
-The second makes `build/MDZip Preview Dev.app`. Copy it to `/Applications`, open it once, then press Space on a file in Finder. After changing `web/`, run `npm ci && npm run build` there and commit `Resources/`.
+The second makes `build/MDZip Preview Dev.app`. Copy it to `/Applications`, open it once, then press Space on a file in Finder, or look at a folder of `.mdz` files as icons. After changing `web/`, run `npm ci && npm run build` there and commit `Resources/`.
 
 ## Documents
 
 - [docs/setup.md](docs/setup.md): setting up a Mac to work on this, starting with the Claude desktop app.
 - [docs/brief.md](docs/brief.md): the plan, the milestones and what's known so far. A Claude session working here starts by reading it.
+- [docs/thumbnails.md](docs/thumbnails.md): how the thumbnails work.
 
 ## License
 
