@@ -21,7 +21,7 @@ enum Cover {
         if let source = source(bytes) {
             guard let picture = picture(source, filling: page) else { return nil }
             context.interpolationQuality = .high
-            context.draw(picture, in: filled(page, by: CGSize(width: picture.width, height: picture.height)))
+            context.draw(picture, in: area(filling: page, by: CGSize(width: picture.width, height: picture.height)))
         } else {
             guard drawSVG(bytes, in: context, filling: page) else { return nil }
         }
@@ -29,7 +29,7 @@ enum Cover {
     }
 
     /// Where something of this size goes to fill the page.
-    private static func filled(_ page: CGSize, by size: CGSize) -> CGRect {
+    private static func area(filling page: CGSize, by size: CGSize) -> CGRect {
         let scale = max(page.width / size.width, page.height / size.height)
         let (width, height) = (size.width * scale, size.height * scale)
         return CGRect(x: (page.width - width) / 2, y: (page.height - height) / 2, width: width, height: height)
@@ -44,7 +44,7 @@ enum Cover {
         return source
     }
 
-    private static func size(_ source: CGImageSource) -> (width: Int, height: Int, orientation: Int)? {
+    private static func pixelSize(_ source: CGImageSource) -> (width: Int, height: Int, orientation: Int)? {
         let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
         guard let width = properties?[kCGImagePropertyPixelWidth] as? Int,
             let height = properties?[kCGImagePropertyPixelHeight] as? Int, width > 0, height > 0,
@@ -55,10 +55,10 @@ enum Cover {
 
     /// The image, upright and no larger than the page needs.
     private static func picture(_ source: CGImageSource, filling page: CGSize) -> CGImage? {
-        guard let (width, height, orientation) = size(source), width * height <= maxPixels else { return nil }
+        guard let (width, height, orientation) = pixelSize(source), width * height <= maxPixels else { return nil }
         // Orientations 5 to 8 are photos stored on their side.
         let upright = orientation > 4 ? CGSize(width: height, height: width) : CGSize(width: width, height: height)
-        let filled = filled(page, by: upright)
+        let filled = area(filling: page, by: upright)
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
@@ -71,11 +71,11 @@ enum Cover {
         guard bytes.count <= maxSVGBytes else { return false }
         let bytes = SVGCheck.withoutDashes(bytes)
         let drawable = SVGCheck.isDrawable(bytes) { image in
-            source(image).flatMap(size).map { $0.width * $0.height }
+            source(image).flatMap(pixelSize).map { $0.width * $0.height }
         }
         // Only an SVG gets here, though NSImage reads other files too.
         guard drawable, let image = NSImage(data: bytes) else { return false }
-        let (size, area) = (image.size, filled(page, by: image.size))
+        let (size, area) = (image.size, Self.area(filling: page, by: image.size))
         guard size.width > 0, size.height > 0, area.width <= maxSVGSide, area.height <= maxSVGSide else { return false }
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
