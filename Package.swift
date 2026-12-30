@@ -13,8 +13,19 @@ let package = Package(
             name: "MDZipPreview",
             dependencies: [.product(name: "MDZip", package: "mdzip-core-swift")]
         ),
-        // The extension's binary. scripts/build.sh puts it in an .appex.
+        // What the thumbnails show and how. Apart from the preview, which needs WebKit.
+        .target(
+            name: "MDZipThumbnail",
+            dependencies: [.product(name: "MDZip", package: "mdzip-core-swift")]
+        ),
+        // The extensions' binaries. scripts/build.sh puts each in an .appex.
         .executableTarget(name: "MDZipPreviewExtension", dependencies: ["MDZipPreview"]),
+        .executableTarget(
+            name: "MDZipThumbnailExtension", dependencies: ["MDZipThumbnail"],
+            // As Xcode links every extension: see main.swift.
+            linkerSettings: [.unsafeFlags(["-Xlinker", "-e", "-Xlinker", "_NSExtensionMain"])]
+        ),
         .testTarget(name: "MDZipPreviewTests", dependencies: ["MDZipPreview"]),
+        .testTarget(name: "MDZipThumbnailTests", dependencies: ["MDZipThumbnail"], exclude: ["Files"]),
     ]
 )
