@@ -13,7 +13,7 @@
 	<array><string>/</string></array>
 	<!-- Quick Look's sandbox stops an extension from opening links, and NSExtensionContext.open
 	     fails in it. Rules.swift limits what is opened to http, https and mailto links that were
-	     clicked. -->
+	     clicked, and the previewed file in MDZip Studio. -->
 	<key>com.apple.security.temporary-exception.sbpl</key>
 	<array><string>(allow lsopen)</string></array>
 </dict>

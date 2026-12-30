@@ -7,6 +7,9 @@ enum Pages {
         var file: String
         var fileName: String
         var mermaid: String
+        /// Where the web images bar's link goes; nil without MDZip Studio. The bar's other link, to
+        /// saving the images, stays plain text: macOS drops the arguments a sandboxed app passes.
+        var openInStudio: String? = nil
     }
 
     /// Encodes text for an element or an attribute value.
