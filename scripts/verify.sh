@@ -1,19 +1,24 @@
 #!/usr/bin/env bash
-# Checks built extensions, alone or inside an app: universal, ad-hoc signed, with their
+# Checks built extensions and the Spotlight importer, alone or inside an app: universal, ad-hoc signed, with their
 # entitlements and resources.
 #
-#   scripts/verify.sh <MDZipPreview.appex or MDZipThumbnails.appex>...
+#   scripts/verify.sh <MDZipPreview.appex, MDZipThumbnails.appex or MDZip.mdimporter>...
 set -euo pipefail
 
 verify() {
   local appex="$1" name archs entitlements resources key file
-  name="$(basename "$appex" .appex)"
+  name="$(basename "${appex%.*}")"
   fail() { echo "::error::$name: $1"; exit 1; }
 
   archs=" $(lipo -archs "$appex/Contents/MacOS/$name") "
   [[ "$archs" == *" arm64 "* && "$archs" == *" x86_64 "* ]] || fail "It isn't universal:$archs"
   codesign --verify --strict "$appex" || fail "Its signature isn't valid"
   grep -q '^Signature=adhoc' <<<"$(codesign -dv --verbose=4 "$appex" 2>&1)" || fail "It isn't ad-hoc signed"
+  if [[ "$appex" == *.mdimporter ]]; then
+    grep -q ' _MDZipImporterFactory$' <<<"$(nm -gU "$appex/Contents/MacOS/$name")" || fail "It lacks its factory function"
+    echo "Verified: $appex"
+    return
+  fi
   entitlements="$(codesign -d --entitlements - --xml "$appex" 2>/dev/null | plutil -convert json -o - -)"
   grep -q '"com.apple.security.app-sandbox":true' <<<"$entitlements" || fail "Its signature lacks com.apple.security.app-sandbox"
   case "$name" in
