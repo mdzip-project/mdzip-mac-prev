@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleExecutable</key><string>MDZip</string>
+	<!-- scripts/build.sh sets this. -->
+	<key>CFBundleIdentifier</key><string>org.mdzip.studio.importer</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleName</key><string>MDZip</string>
+	<key>CFBundlePackageType</key><string>BNDL</string>
+	<key>CFBundleShortVersionString</key><string>1.0.0</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
+	<key>LSMinimumSystemVersion</key><string>12.0</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key><string>MDImporter</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>org.mdzip.mdz</string>
+				<!-- What .mdz files are on a Mac with the LoveMarkDown app: see docs/milestone-1.md. -->
+				<string>com.ngsense.markdown-archive</string>
+			</array>
+		</dict>
+	</array>
+	<!-- A Spotlight importer (the long id is Apple's), made by a function in PlugIn.c. -->
+	<key>CFPlugInDynamicRegistration</key><string>NO</string>
+	<key>CFPlugInFactories</key>
+	<dict>
+		<key>6B0E3C52-9F1D-4C7A-8E64-2D5A71B9C0F3</key><string>MDZipImporterFactory</string>
+	</dict>
+	<key>CFPlugInTypes</key>
+	<dict>
+		<key>8B08C4BF-415B-11D8-B3F9-0003936726FC</key>
+		<array><string>6B0E3C52-9F1D-4C7A-8E64-2D5A71B9C0F3</string></array>
+	</dict>
+</dict>
+</plist>
