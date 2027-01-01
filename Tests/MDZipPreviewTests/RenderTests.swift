@@ -167,6 +167,16 @@ final class RenderTests: XCTestCase {
         try await waitFor("document.querySelector('#mdz-preview-host svg[id*=mermaid], #mdz-preview-host .mermaid svg, #mdz-preview-host svg .node')")
     }
 
+    func testAFormula() async throws {
+        let url = try write("formula.md", "# F\n\nSay $x^2$, or:\n\n$$\\frac{a}{b}$$\n\nIt cost $5 and then $10.\n")
+        let outcome = await show(url)
+        XCTAssertEqual(outcome, .shown)
+        try await waitFor("document.querySelectorAll('#mdz-preview-host .mdzip-math .katex-html').length === 2")
+        // Its own font, which comes inside math.min.js.
+        try await waitFor("[...document.fonts].some(f => f.family.includes('KaTeX') && f.status === 'loaded')")
+        try await waitFor("document.querySelector('#mdz-preview-host').innerText.includes('$5 and then $10')")
+    }
+
     func testDarkAndLight() async throws {
         let url = try write("a.md", "# A\n")
         for (appearance, scheme) in [(NSAppearance.Name.darkAqua, "dark"), (.aqua, "light")] {
