@@ -11,6 +11,7 @@ public enum Rules {
     public static let filePath = appPrefix + "file"
     public static let previewScript = "preview.js"
     public static let mermaidScript = "mermaid.min.js"
+    public static let mathScript = "math.min.js"
     /// Where the web images bar's link goes. Nothing is served there: the view cancels the move and
     /// opens the file in MDZip Studio.
     static let openInStudioPath = appPrefix + "open-in-studio"
@@ -108,7 +109,7 @@ public enum Rules {
     static func route(documentPath: String, hasFolder: Bool, decodedPath: String) -> Route {
         if decodedPath == documentPath { return .page }
         if decodedPath == filePath { return .file }
-        for script in [previewScript, mermaidScript] where decodedPath == appPrefix + script { return .script(script) }
+        for script in [previewScript, mermaidScript, mathScript] where decodedPath == appPrefix + script { return .script(script) }
         guard hasFolder, !decodedPath.hasPrefix(appPrefix), let path = assetFilePath(decodedPath),
             let type = assetType(path)
         else { return .none }

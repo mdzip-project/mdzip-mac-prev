@@ -58,7 +58,7 @@ public final class PreviewView: WKWebView, WKNavigationDelegate, WKUIDelegate {
         PreviewContent.load($0, origin: $1, hasStudio: PreviewView.studio != nil)
     }
 
-    /// `scripts` is the folder with preview.js and mermaid.min.js.
+    /// `scripts` is the folder with preview.js, mermaid.min.js and math.min.js.
     public init(frame: NSRect, scripts: URL) {
         let host = UUID().uuidString.lowercased()
         origin = "\(Rules.scheme)://\(host)"

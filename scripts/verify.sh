@@ -23,7 +23,7 @@ verify() {
   grep -q '"com.apple.security.app-sandbox":true' <<<"$entitlements" || fail "Its signature lacks com.apple.security.app-sandbox"
   case "$name" in
     MDZipPreview)
-      resources=(preview.js mermaid.min.js)
+      resources=(preview.js mermaid.min.js math.min.js)
       grep -q '"com.apple.security.network.client":true' <<<"$entitlements" || fail "Its signature lacks com.apple.security.network.client"
       # Without it a Markdown file's pictures are missing.
       grep -q 'files.absolute-path.read-only' <<<"$entitlements" || fail "Its signature lacks its read-only exception"

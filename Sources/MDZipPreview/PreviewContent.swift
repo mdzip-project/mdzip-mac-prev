@@ -25,6 +25,7 @@ struct PreviewContent {
                 file: origin + Rules.filePath,
                 fileName: isArchive ? fileName : Rules.markdownName(fileName),
                 mermaid: origin + Rules.appPrefix + Rules.mermaidScript,
+                math: origin + Rules.appPrefix + Rules.mathScript,
                 openInStudio: hasStudio ? origin + Rules.openInStudioPath : nil)
             let html = Pages.shell(
                 title: Rules.fileStem(fileName), config: config,

@@ -27,6 +27,7 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(archive("/.mdzip-preview/file"), .file)
         XCTAssertEqual(archive("/.mdzip-preview/preview.js"), .script("preview.js"))
         XCTAssertEqual(archive("/.mdzip-preview/mermaid.min.js"), .script("mermaid.min.js"))
+        XCTAssertEqual(archive("/.mdzip-preview/math.min.js"), .script("math.min.js"))
         XCTAssertEqual(archive("/.mdzip-preview/Info.plist"), .none)
         // An archive's own images come from the archive, in the page: never the disk.
         XCTAssertEqual(archive("/Users/kyle/a.png"), .none)
@@ -81,7 +82,7 @@ final class RulesTests: XCTestCase {
 
     func testAFileNameCantCloseItsScriptElement() {
         let name = "</script><script>alert(1)</script>"
-        let page = Pages.shell(title: "\"x\"<y>", config: .init(file: "f", fileName: name, mermaid: "m"), script: "a\"b.js")
+        let page = Pages.shell(title: "\"x\"<y>", config: .init(file: "f", fileName: name, mermaid: "m", math: "k"), script: "a\"b.js")
         XCTAssertFalse(page.contains("</script><script>alert"))
         XCTAssertTrue(page.contains("<title>&quot;x&quot;&lt;y&gt;</title>"))
         XCTAssertTrue(page.contains("src=\"a&quot;b.js\""))

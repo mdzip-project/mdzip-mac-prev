@@ -57,7 +57,7 @@ bundle() {
   [[ ! -f "$source/Extension.entitlements" ]] || sign+=(--entitlements "$source/Extension.entitlements")
   codesign "${sign[@]}" "$appex"
 }
-bundle MDZipPreview.appex MDZipPreviewExtension Extension preview Resources/preview.js Resources/mermaid.min.js
+bundle MDZipPreview.appex MDZipPreviewExtension Extension preview Resources/preview.js Resources/mermaid.min.js Resources/math.min.js
 bundle MDZipThumbnails.appex MDZipThumbnailExtension ThumbnailExtension thumbnails Resources/mdz.png
 bundle MDZip.mdimporter libMDZipSpotlight.dylib Importer importer
 folder="$out" importer="$out/MDZip.mdimporter"
