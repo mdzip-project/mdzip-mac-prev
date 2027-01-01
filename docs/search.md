@@ -15,6 +15,8 @@ Spotlight and Finder's search find an `.mdz` file by the words inside it: the ma
 - **Limits:** 128 MB for a file, 1 MB for the manifest, 16 MB for a document (a longer one is left out) and 64 MB of text in all. A file it can't read is still found by its name.
 - **Two types are listed,** `org.mdzip.mdz` and `com.ngsense.markdown-archive`, for the reason in [milestone-1.md](milestone-1.md).
 
+- **Turned off** for one person, while `~/Library/Application Support/mdzip-studio/search-off` is there: the importer then gives no words. Studio's Help > System Integration makes the file and removes it, and runs `mdimport -r` on the importer, which has Spotlight read the files again.
+
 ## Why not the newer kind
 
 macOS 12 brought a Spotlight import extension, `CSImportExtension`, which is an app extension like the preview. It was built first. macOS 27.3.1 registers it, and `mdimport -e` lists it, but Spotlight doesn't call it: files are imported "with no plugIn". Apple's own PDF files go through the older `PDF.mdimporter` too, although there is an extension for them.
